@@ -229,6 +229,7 @@ from .models import (
     LastModifiedByField,
     LastModifiedField,
     LinkRowField,
+    LocationField,
     LongTextField,
     LookupField,
     MultipleCollaboratorsField,
@@ -535,6 +536,144 @@ class LongTextFieldType(CollationSortMixin, FieldType):
         self, formula_type: BaserowFormulaTextType
     ) -> "LongTextField":
         return LongTextField()
+
+    def get_value_for_filter(self, row: "GeneratedTableModel", field: Field) -> any:
+        value = getattr(row, field.db_column)
+        return collate_expression(Value(value))
+
+
+class LocationFieldType(CollationSortMixin, FieldType):
+    type = "location"
+    model_class = LocationField
+    allowed_fields = ["location_type"]
+    serializer_field_names = ["location_type"]
+    _can_group_by = True
+    _can_have_db_index = True
+    can_upsert = True
+
+    def get_serializer_field(self, instance, **kwargs):
+        required = kwargs.get("required", False)
+        return serializers.CharField(
+            **{
+                "required": required,
+                "allow_null": not required,
+                "allow_blank": not required,
+                **kwargs,
+            }
+        )
+
+    def prepare_value_for_db(self, instance: LocationField, value):
+        if value in [None, ""]:
+            return None
+
+        if isinstance(value, str):
+            try:
+                value = json.loads(value)
+            except (TypeError, ValueError):
+                raise ValidationError(
+                    f"The value for field {instance.id} is not valid JSON.",
+                    code="invalid",
+                )
+
+        if not isinstance(value, dict):
+            raise ValidationError(
+                f"The value for field {instance.id} must be a JSON object.",
+                code="invalid",
+            )
+
+        geometry_type = value.get("type")
+        coordinates = value.get("coordinates")
+        if geometry_type is None or coordinates is None:
+            raise ValidationError(
+                f"The value for field {instance.id} must contain `type` and "
+                f"`coordinates` keys.",
+                code="invalid",
+            )
+
+        if instance.location_type == "point":
+            self._validate_geojson_point(instance.id, geometry_type, coordinates)
+        elif instance.location_type == "polygon":
+            self._validate_geojson_polygon(instance.id, geometry_type, coordinates)
+
+        return json.dumps(value)
+
+    @staticmethod
+    def _is_coordinate_pair(value):
+        return (
+            isinstance(value, (list, tuple))
+            and len(value) >= 2
+            and all(isinstance(coord, (int, float)) for coord in value[:2])
+        )
+
+    def _validate_geojson_point(self, field_id, geometry_type, coordinates):
+        if str(geometry_type).lower() != "point" or not self._is_coordinate_pair(
+            coordinates
+        ):
+            raise ValidationError(
+                f"The value for field {field_id} must be a valid GeoJSON Point.",
+                code="invalid",
+            )
+
+    def _validate_geojson_polygon(self, field_id, geometry_type, coordinates):
+        if str(geometry_type).lower() != "polygon":
+            raise ValidationError(
+                f"The value for field {field_id} must be a GeoJSON Polygon.",
+                code="invalid",
+            )
+        if not isinstance(coordinates, list) or len(coordinates) == 0:
+            raise ValidationError(
+                f"The value for field {field_id} must contain at least one polygon "
+                f"ring.",
+                code="invalid",
+            )
+
+        first_ring = coordinates[0]
+        if not isinstance(first_ring, list) or len(first_ring) < 4:
+            raise ValidationError(
+                f"The value for field {field_id} must contain a closed polygon ring "
+                f"with at least 4 coordinates.",
+                code="invalid",
+            )
+        if not all(self._is_coordinate_pair(point) for point in first_ring):
+            raise ValidationError(
+                f"The value for field {field_id} contains invalid polygon "
+                f"coordinates.",
+                code="invalid",
+            )
+        if first_ring[0][:2] != first_ring[-1][:2]:
+            raise ValidationError(
+                f"The value for field {field_id} polygon ring must be closed.",
+                code="invalid",
+            )
+
+    def get_model_field(self, instance, **kwargs):
+        return models.TextField(
+            blank=True,
+            null=True,
+            db_index=instance.db_index,
+            **kwargs,
+        )
+
+    def random_value(self, instance, fake, cache):
+        if instance.location_type == "polygon":
+            return json.dumps(
+                {
+                    "type": "Polygon",
+                    "coordinates": [
+                        [[4.0, 52.0], [4.1, 52.0], [4.1, 52.1], [4.0, 52.0]]
+                    ],
+                }
+            )
+        return json.dumps({"type": "Point", "coordinates": [4.9, 52.37]})
+
+    def contains_query(self, *args):
+        return contains_filter(*args)
+
+    def contains_word_query(self, *args):
+        return contains_word_filter(*args)
+
+    def to_baserow_formula_type(self, field) -> BaserowFormulaType:
+        return BaserowFormulaTextType(nullable=True)
 
     def get_value_for_filter(self, row: "GeneratedTableModel", field: Field) -> any:
         value = getattr(row, field.db_column)

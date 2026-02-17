@@ -39,6 +39,7 @@ import FieldSingleSelectOptionsSubForm from '@baserow/modules/database/component
 import FieldCollaboratorSubForm from '@baserow/modules/database/components/field/FieldCollaboratorSubForm'
 import FieldPasswordSubForm from '@baserow/modules/database/components/field/FieldPasswordSubForm'
 import FieldBooleanSubForm from '@baserow/modules/database/components/field/FieldBooleanSubForm'
+import FieldLocationSubForm from '@baserow/modules/database/components/field/FieldLocationSubForm'
 
 import GridViewFieldText from '@baserow/modules/database/components/view/grid/fields/GridViewFieldText'
 import GridViewFieldLongText from '@baserow/modules/database/components/view/grid/fields/GridViewFieldLongText'
@@ -1280,6 +1281,93 @@ export class LongTextFieldType extends FieldType {
 
   getCanGroupByInView(field) {
     return !field.long_text_enable_rich_text
+  }
+
+  canHaveDbIndex(fieldValues) {
+    return true
+  }
+}
+
+export class LocationFieldType extends FieldType {
+  static getType() {
+    return 'location'
+  }
+
+  static getIconClass() {
+    return 'iconoir-map-pin'
+  }
+
+  getName() {
+    const { $i18n: i18n } = this.app
+    return i18n.t('fieldType.location')
+  }
+
+  getFormComponent() {
+    return FieldLocationSubForm
+  }
+
+  getGridViewFieldComponent() {
+    return GridViewFieldText
+  }
+
+  getFunctionalGridViewFieldComponent() {
+    return FunctionalGridViewFieldText
+  }
+
+  getRowEditFieldComponent(field) {
+    return RowEditFieldText
+  }
+
+  getCardComponent() {
+    return RowCardFieldText
+  }
+
+  getRowHistoryEntryComponent() {
+    return RowHistoryFieldText
+  }
+
+  getSortIndicator() {
+    return ['text', 'Point', 'Polygon']
+  }
+
+  canUpsert() {
+    return true
+  }
+
+  getContainsFilterFunction() {
+    return genericContainsFilter
+  }
+
+  canBeReferencedByFormulaField() {
+    return true
+  }
+
+  canParseQueryParameter() {
+    return true
+  }
+
+  parseQueryParameter(field, value) {
+    return value
+  }
+
+  getCanImport() {
+    return true
+  }
+
+  getCanGroupByInView(field) {
+    return true
+  }
+
+  getDocsDataType(field) {
+    return 'string'
+  }
+
+  getDocsDescription(field) {
+    return this.app.$i18n.t('fieldDocs.location')
+  }
+
+  getDocsRequestExample(field) {
+    return '{"type":"Point","coordinates":[4.9,52.37]}'
   }
 
   canHaveDbIndex(fieldValues) {

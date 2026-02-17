@@ -25,6 +25,10 @@ def construct_all_possible_field_kwargs(
     all_interesting_field_kwargs = {
         "text": [{"name": "text", "primary": True}],
         "long_text": [{"name": "long_text"}],
+        "location": [
+            {"name": "location_point", "location_type": "point"},
+            {"name": "location_polygon", "location_type": "polygon"},
+        ],
         "url": [{"name": "url"}],
         "email": [{"name": "email"}],
         "number": [
