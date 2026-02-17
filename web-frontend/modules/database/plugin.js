@@ -39,6 +39,7 @@ import {
   UUIDFieldType,
   AutonumberFieldType,
   PasswordFieldType,
+  LocationFieldType,
 } from '@baserow/modules/database/fieldTypes'
 import {
   EqualViewFilterType,
@@ -667,6 +668,7 @@ export default defineNuxtPlugin({
 
     $registry.register('field', new TextFieldType(context))
     $registry.register('field', new LongTextFieldType(context))
+    $registry.register('field', new LocationFieldType(context))
     $registry.register('field', new LinkRowFieldType(context))
     $registry.register('field', new NumberFieldType(context))
     $registry.register('field', new RatingFieldType(context))

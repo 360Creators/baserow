@@ -13,7 +13,12 @@ from rest_framework.status import (
     HTTP_409_CONFLICT,
 )
 
-from baserow.contrib.database.fields.models import Field, NumberField, TextField
+from baserow.contrib.database.fields.models import (
+    Field,
+    LocationField,
+    NumberField,
+    TextField,
+)
 from baserow.contrib.database.fields.registries import field_type_registry
 from baserow.contrib.database.tokens.handler import TokenHandler
 from baserow.contrib.database.views.handler import ViewIndexingHandler
@@ -274,6 +279,19 @@ def test_create_field(api_client, data_fixture):
     assert response_json["text_default"] == "default!"
     assert response_json["description"] == description_txt_a
     assert response_json["db_index"] is False
+
+    response = api_client.post(
+        reverse("api:database:fields:list", kwargs={"table_id": table.id}),
+        {"name": "Location", "type": "location", "location_type": "point"},
+        format="json",
+        HTTP_AUTHORIZATION=f"JWT {jwt_token}",
+    )
+    response_json = response.json()
+    assert response.status_code == HTTP_200_OK
+    assert response_json["type"] == "location"
+    assert response_json["location_type"] == "point"
+    location = LocationField.objects.get()
+    assert location.location_type == "point"
 
     # Test authentication with token
     response = api_client.post(

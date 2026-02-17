@@ -199,6 +199,7 @@ class DatabaseConfig(AppConfig):
             LastModifiedByFieldType,
             LastModifiedFieldType,
             LinkRowFieldType,
+            LocationFieldType,
             LongTextFieldType,
             LookupFieldType,
             MultipleCollaboratorsFieldType,
@@ -216,6 +217,7 @@ class DatabaseConfig(AppConfig):
 
         field_type_registry.register(TextFieldType())
         field_type_registry.register(LongTextFieldType())
+        field_type_registry.register(LocationFieldType())
         field_type_registry.register(URLFieldType())
         field_type_registry.register(EmailFieldType())
         field_type_registry.register(NumberFieldType())

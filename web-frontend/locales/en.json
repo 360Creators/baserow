@@ -133,6 +133,7 @@
   "fieldType": {
     "singleLineText": "Single line text",
     "longText": "Long text",
+    "location": "Location",
     "linkToTable": "Link to table",
     "number": "Number",
     "rating": "Rating",
@@ -184,6 +185,7 @@
     "readOnly": "This is a read only field.",
     "text": "Accepts single line text.",
     "longText": "Accepts multi line text. If the rich text formatting is enabled, you can use markdown to format the text.",
+    "location": "Accepts a GeoJSON string. The geometry must match the field setting (Point or Polygon).",
     "linkRow": "Accepts an array containing the identifiers or main field text values of the related rows from table id {table}. All identifiers must be provided every time the relations are updated. If an empty array is provided all relations will be deleted. In case of a text value instead of an identifier, a row with the matching value for its main field will be searched. If more than one match is found, the first one in the order of the table is selected. You can send a string with names separated by comma in which case the string is converted into an array of row names. You can also send only an ID of a row alone.",
     "number": "Accepts a number.",
     "numberPositive": "Accepts a positive number.",
@@ -217,6 +219,11 @@
   },
   "fieldConstraint": {
     "uniqueWithEmpty": "Unique with empty"
+  },
+  "fieldLocationSubForm": {
+    "locationType": "Location type",
+    "point": "Point",
+    "polygon": "Polygon"
   },
   "fieldConstraintsSubform": {
     "title": "Constraints",

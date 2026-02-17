@@ -5,6 +5,7 @@ import {
   DurationFieldType,
   EmailFieldType,
   LinkRowFieldType,
+  LocationFieldType,
   LongTextFieldType,
   MultipleSelectFieldType,
   NumberFieldType,
@@ -36,6 +37,20 @@ const mockedFields = {
     table_id: 42,
     type: 'long_text',
     testing_row_data: ['test', ''],
+  },
+  location: {
+    id: 27,
+    name: 'location',
+    order: 27,
+    primary: false,
+    table_id: 42,
+    type: 'location',
+    location_type: 'point',
+    testing_row_data: [
+      null,
+      '{"type":"Point","coordinates":[4.9,52.37]}',
+      '{"type":"Point","coordinates":[5.1,52.2]}',
+    ],
   },
   link_row: {
     id: 3,

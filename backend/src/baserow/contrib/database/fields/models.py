@@ -114,6 +114,11 @@ NUMBER_SEPARATOR_CHOICES = [
 DURATION_FORMAT_CHOICES = [(k, v["name"]) for k, v in DURATION_FORMATS.items()]
 
 
+class LocationTypeChoices(models.TextChoices):
+    POINT = "point", "Point"
+    POLYGON = "polygon", "Polygon"
+
+
 def get_default_field_content_type():
     return ContentType.objects.get_for_model(Field)
 
@@ -352,6 +357,15 @@ class LongTextField(Field):
     long_text_enable_rich_text = models.BooleanField(
         default=False, null=True, help_text="Enable rich text formatting for the field."
     )  # TODO: Remove null=True in a future release.
+
+
+class LocationField(Field):
+    location_type = models.CharField(
+        choices=LocationTypeChoices,
+        default=LocationTypeChoices.POINT,
+        max_length=16,
+        help_text="The geometry type allowed for this location field.",
+    )
 
 
 class URLField(Field):
